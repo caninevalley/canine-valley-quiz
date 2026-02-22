@@ -1,5 +1,6 @@
 export const handler = async (event) => {
   try {
+    // CORS preflight
     if (event.httpMethod === "OPTIONS") {
       return {
         statusCode: 204,
@@ -54,82 +55,97 @@ export const handler = async (event) => {
       }
     };
 
-    const resp = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: "gpt-5",
-        input: [
-          {
-            role: "system",
-            content:
-              "Write a concise dog personality result. Use ONLY the provided scores, archetype, and course IDs. Do not invent courses. No fluff. Actionable. Avoid medical claims."
-          },
-          {
-            role: "user",
-            content: JSON.stringify({ scores, archetype, recommendedCourseIds, courseCatalog })
+    // Hard timeout to avoid Netlify 30s timeout
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+
+    let resp;
+    try {
+      resp = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: "gpt-5-mini",
+          max_output_tokens: 450,
+          input: [
+            {
+              role: "system",
+              content:
+                "Write a concise dog personality result. Use ONLY the provided scores, archetype, and course IDs. Do not invent courses. No fluff. Actionable. Avoid medical claims."
+            },
+            {
+              role: "user",
+              content: JSON.stringify({ scores, archetype, recommendedCourseIds, courseCatalog })
+            }
+          ],
+          text: {
+            format: {
+              type: "json_schema",
+              name: schema.name,
+              schema: schema.schema
+            }
           }
-        ],
-text: {
-  format: {
-    type: "json_schema",
-    name: schema.name,
-    schema: schema.schema
-  }
-}
-      })
-    });
+        })
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
 
     if (!resp.ok) {
       const errText = await resp.text();
-      return { statusCode: resp.status, body: errText };
+      return {
+        statusCode: resp.status,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: errText
+      };
     }
 
     const data = await resp.json();
 
-// Try multiple locations for structured JSON
-let result = null;
+    // Robust extraction of structured JSON
+    let result = null;
 
-// 1) Preferred: output[0].content[] items
-if (Array.isArray(data.output)) {
-  for (const item of data.output) {
-    const content = item?.content;
-    if (!Array.isArray(content)) continue;
-    for (const c of content) {
-      // Some responses include { type: "output_text", text: "..." }
-      if (typeof c?.text === "string") {
-        try {
-          result = JSON.parse(c.text);
-          break;
-        } catch {}
-      }
-      // Some include { type: "json", json: {...} }
-      if (c?.json && typeof c.json === "object") {
-        result = c.json;
-        break;
+    if (Array.isArray(data.output)) {
+      for (const item of data.output) {
+        const content = item?.content;
+        if (!Array.isArray(content)) continue;
+
+        for (const c of content) {
+          // If API returns an object directly
+          if (c?.json && typeof c.json === "object") {
+            result = c.json;
+            break;
+          }
+          // If it returns JSON as text
+          if (typeof c?.text === "string") {
+            try {
+              result = JSON.parse(c.text);
+              break;
+            } catch {}
+          }
+        }
+        if (result) break;
       }
     }
-    if (result) break;
-  }
-}
 
-// 2) Fallback: output_text
-if (!result && typeof data.output_text === "string") {
-  try {
-    result = JSON.parse(data.output_text);
-  } catch {}
-}
+    // Fallback
+    if (!result && typeof data.output_text === "string") {
+      try {
+        result = JSON.parse(data.output_text);
+      } catch {}
+    }
 
-if (!result) {
-  return {
-    statusCode: 500,
-    body: "Model returned non-JSON output."
-  };
-}
-
+    if (!result) {
+      return {
+        statusCode: 500,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: "Model returned non-JSON output."
+      };
+    }
 
     return {
       statusCode: 200,
@@ -140,6 +156,15 @@ if (!result) {
       body: JSON.stringify(result)
     };
   } catch (e) {
-    return { statusCode: 500, body: String(e?.message || e) };
+    const msg =
+      e?.name === "AbortError"
+        ? "OpenAI request timed out (20s)."
+        : String(e?.message || e);
+
+    return {
+      statusCode: 500,
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: msg
+    };
   }
 };
