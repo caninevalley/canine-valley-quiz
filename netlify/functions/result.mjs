@@ -69,8 +69,9 @@ export const handler = async (event) => {
         },
         signal: controller.signal,
         body: JSON.stringify({
-          model: "gpt-5-mini",
-          max_output_tokens: 450,
+          // Use a model that reliably supports Structured Outputs
+          model: "gpt-4o-mini",
+          max_output_tokens: 500,
           input: [
             {
               role: "system",
@@ -86,6 +87,7 @@ export const handler = async (event) => {
             format: {
               type: "json_schema",
               name: schema.name,
+              strict: true,
               schema: schema.schema
             }
           }
@@ -106,21 +108,24 @@ export const handler = async (event) => {
 
     const data = await resp.json();
 
-    // Robust extraction of structured JSON
+    // Extract structured JSON
     let result = null;
 
+    // Preferred: output[].content[].json
     if (Array.isArray(data.output)) {
       for (const item of data.output) {
         const content = item?.content;
         if (!Array.isArray(content)) continue;
 
         for (const c of content) {
-          // If API returns an object directly
+          if (c?.type === "json" && c?.json && typeof c.json === "object") {
+            result = c.json;
+            break;
+          }
           if (c?.json && typeof c.json === "object") {
             result = c.json;
             break;
           }
-          // If it returns JSON as text
           if (typeof c?.text === "string") {
             try {
               result = JSON.parse(c.text);
@@ -132,18 +137,28 @@ export const handler = async (event) => {
       }
     }
 
-    // Fallback
+    // Fallback: output_text
     if (!result && typeof data.output_text === "string") {
       try {
         result = JSON.parse(data.output_text);
       } catch {}
     }
 
+    // Debug fallback: return some of the model output so we can see structure
     if (!result) {
       return {
         statusCode: 500,
-        headers: { "Access-Control-Allow-Origin": "*" },
-        body: "Model returned non-JSON output."
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*"
+        },
+        body: JSON.stringify({
+          error: "Model returned non-JSON output.",
+          debug: {
+            output: data.output ?? null,
+            output_text: data.output_text ?? null
+          }
+        }).slice(0, 8000)
       };
     }
 
