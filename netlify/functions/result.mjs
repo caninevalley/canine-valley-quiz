@@ -89,14 +89,47 @@ text: {
     }
 
     const data = await resp.json();
-    const outputText = data.output_text || "";
 
-    let result;
-    try {
-      result = JSON.parse(outputText);
-    } catch {
-      return { statusCode: 500, body: "Model returned non-JSON output." };
+// Try multiple locations for structured JSON
+let result = null;
+
+// 1) Preferred: output[0].content[] items
+if (Array.isArray(data.output)) {
+  for (const item of data.output) {
+    const content = item?.content;
+    if (!Array.isArray(content)) continue;
+    for (const c of content) {
+      // Some responses include { type: "output_text", text: "..." }
+      if (typeof c?.text === "string") {
+        try {
+          result = JSON.parse(c.text);
+          break;
+        } catch {}
+      }
+      // Some include { type: "json", json: {...} }
+      if (c?.json && typeof c.json === "object") {
+        result = c.json;
+        break;
+      }
     }
+    if (result) break;
+  }
+}
+
+// 2) Fallback: output_text
+if (!result && typeof data.output_text === "string") {
+  try {
+    result = JSON.parse(data.output_text);
+  } catch {}
+}
+
+if (!result) {
+  return {
+    statusCode: 500,
+    body: "Model returned non-JSON output."
+  };
+}
+
 
     return {
       statusCode: 200,
