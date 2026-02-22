@@ -73,12 +73,13 @@ export const handler = async (event) => {
             content: JSON.stringify({ scores, archetype, recommendedCourseIds, courseCatalog })
           }
         ],
-        text: {
-          format: {
-            type: "json_schema",
-            json_schema: schema
-          }
-        }
+text: {
+  format: {
+    type: "json_schema",
+    name: schema.name,
+    schema: schema.schema
+  }
+}
       })
     });
 
