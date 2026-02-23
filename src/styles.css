@@ -315,3 +315,305 @@ a{ color:inherit; text-decoration:none; }
   padding:8px 10px;
   border-radius:999px;
 }
+
+/* ===========================================
+   RESULTS PAGE — Warm Dog Theme
+   =========================================== */
+
+.resultsPage {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fffbeb 0%, #e0f2fe 100%);
+  padding: 32px 16px 64px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Confetti canvas overlay */
+.confettiCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Fade-in animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fadeInUp {
+  animation: fadeInUp 0.6s ease-out both;
+}
+.fadeDelay1 { animation-delay: 0.15s; }
+.fadeDelay2 { animation-delay: 0.3s; }
+.fadeDelay3 { animation-delay: 0.45s; }
+.fadeDelay4 { animation-delay: 0.6s; }
+
+/* Hero */
+.heroSection {
+  text-align: center;
+  padding: 32px 0 24px;
+}
+
+.heroPaw {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.heroHeading {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #ea580c;
+  margin: 0 0 8px;
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .heroHeading {
+    font-size: 3.75rem;
+  }
+}
+
+.heroSubtext {
+  font-size: 1.25rem;
+  color: #374151;
+  font-style: italic;
+  margin: 8px 0 0;
+}
+
+/* Result card */
+.resultCard {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04);
+  padding: 32px;
+  max-width: 672px;
+  margin: 16px auto 0;
+}
+
+.resultSummary {
+  margin: 0 0 16px;
+  line-height: 1.7;
+  color: #374151;
+  font-size: 15px;
+}
+
+/* Badges */
+.resultBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resultBadge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.resultBadgeOrange {
+  background: #fed7aa;
+  color: #c2410c;
+}
+
+.resultBadgeTeal {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+/* Section titles */
+.resultSectionTitle {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+  letter-spacing: -0.01em;
+}
+
+/* Trait breakdown */
+.traitList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.traitRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.traitHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.traitName {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.traitValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.traitBar {
+  height: 12px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.traitBarFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s ease-out;
+}
+
+/* Pills for strengths/watchouts */
+.pillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pill {
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pillTeal {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.pillOrange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+/* Divider */
+.resultDivider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 20px 0;
+}
+
+/* Result list */
+.resultList {
+  margin: 0;
+  padding-left: 20px;
+  color: #374151;
+}
+
+.resultList li {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+
+/* Course grid */
+.resultCourseGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 540px) {
+  .resultCourseGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.resultCourse {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 16px;
+  background: #fffbeb;
+}
+
+.resultCourseTitle {
+  font-weight: 700;
+  color: #1f2937;
+  font-size: 15px;
+}
+
+.resultCourseBlurb {
+  margin-top: 8px;
+  color: #6b7280;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.resultCourseCta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ea580c;
+}
+
+/* Share & retake actions */
+.resultActions {
+  text-align: center;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.shareBtn {
+  background: #fb923c;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  border: none;
+  border-radius: 999px;
+  padding: 16px 32px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.06s ease;
+}
+
+.shareBtn:hover {
+  background: #f97316;
+}
+
+.shareBtn:active {
+  transform: translateY(1px);
+}
+
+.retakeBtn {
+  background: none;
+  border: none;
+  color: #6b7280;
+  text-decoration: underline;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 8px 16px;
+  transition: color 0.15s ease;
+}
+
+.retakeBtn:hover {
+  color: #ea580c;
+}
