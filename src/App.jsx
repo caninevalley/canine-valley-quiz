@@ -28,7 +28,7 @@ function Progress({ current, total }) {
   return (
     <div>
       <div className="progressRow">
-        <span>Question {current + 1} / {total}</span>
+        <span>Question {current + 1} of {total}</span>
         <span>{pct}%</span>
       </div>
       <div className="progressBar">
@@ -146,7 +146,7 @@ export default function App() {
         </div>
 
         <div className="card">
-          <SectionTitle title="Trait scores" note="0–100" />
+          <SectionTitle title="Trait scores" note="0-100" />
           <div className="grid">
             {Object.entries(scores).map(([k, v]) => (
               <ScoreCard key={k} k={k} v={v} />
@@ -184,7 +184,7 @@ export default function App() {
                 <div key={c.id} className="course">
                   <div className="courseTitle">{c.title}</div>
                   <div className="courseBlurb">{why || c.blurb}</div>
-                  <div className="courseCta">View course →</div>
+                  <div className="courseCta">View course &rarr;</div>
                 </div>
               );
             })}
@@ -209,7 +209,7 @@ export default function App() {
         <div style={{ marginTop: 14 }}>
           <div className="kicker">Answer honestly</div>
           <h1 className="h1">{q.prompt}</h1>
-          <div className="sub">Fast, structured, consistent output.</div>
+          <div className="sub">Pick the option that best describes your dog.</div>
         </div>
 
         {q.type === "mcq" && (
@@ -247,7 +247,7 @@ export default function App() {
               value={answers[q.id] ?? 50}
               onChange={(e) => apply(q, e.target.value)}
             />
-            <div className="mini">Value: {answers[q.id] ?? 50}</div>
+            <div className="mini" style={{ textAlign: "center", marginTop: 4 }}>Value: {answers[q.id] ?? 50}</div>
           </div>
         )}
 
@@ -266,7 +266,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="row" style={{ marginTop: 16 }}>
+        <div className="row" style={{ marginTop: 20 }}>
           <button className="btnGhost" disabled={step === 0 || loading} onClick={() => setStep((s) => Math.max(0, s - 1))}>
             Back
           </button>
@@ -277,7 +277,7 @@ export default function App() {
             </button>
           ) : (
             <button className="btn" disabled={!answered || loading} onClick={finish}>
-              {loading ? "Generating…" : "Finish"}
+              {loading ? "Generating\u2026" : "Finish"}
             </button>
           )}
         </div>
