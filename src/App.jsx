@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { quiz, TRAITS } from "./data/quiz.js";
 import { emptyRaw, addWeights, normalize } from "./lib/scoring.js";
 import { pickArchetype } from "./data/archetypes.js";
@@ -7,6 +7,14 @@ import { courses, recommendCourseIds } from "./data/courses.js";
 function traitLabel(id) {
   return TRAITS.find((t) => t.id === id)?.name || id;
 }
+
+const TRAIT_COLORS = {
+  socialCharm: { bar: "#f59e0b", pill: "bg-amber" },
+  heartfeltResilience: { bar: "#14b8a6", pill: "bg-teal" },
+  vitalityQuotient: { bar: "#f97316", pill: "bg-orange" },
+  mentalAcumen: { bar: "#6366f1", pill: "bg-indigo" },
+  desireMatrix: { bar: "#ec4899", pill: "bg-pink" },
+};
 
 function Topbar() {
   return (
@@ -57,6 +65,63 @@ function SectionTitle({ title, note }) {
       {note ? <div className="h2Note">{note}</div> : null}
     </div>
   );
+}
+
+function ConfettiCanvas() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ["#f97316", "#fbbf24", "#14b8a6", "#f472b6", "#818cf8", "#fb923c"];
+    const pieces = Array.from({ length: 120 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 3,
+      vy: Math.random() * 3 + 2,
+      rot: Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 8,
+      opacity: 1,
+    }));
+
+    let frame;
+    let elapsed = 0;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      elapsed++;
+
+      for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.rotV;
+        if (elapsed > 60) p.opacity = Math.max(0, p.opacity - 0.01);
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.r / 2, -p.r, p.r, p.r * 2);
+        ctx.restore();
+      }
+
+      if (elapsed < 180) {
+        frame = requestAnimationFrame(draw);
+      }
+    }
+
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return <canvas ref={canvasRef} className="confettiCanvas" />;
 }
 
 export default function App() {
@@ -130,47 +195,72 @@ export default function App() {
     const { scores, archetype, recommended, ai } = result;
 
     return (
-      <div className="wrap">
-        <Topbar />
+      <div className="resultsPage">
+        <ConfettiCanvas />
 
-        <div className="card">
-          <div className="kicker">Your profile</div>
-          <h1 className="h1">{ai.headline || archetype.name}</h1>
-          <div className="sub">{ai.oneLine || archetype.name}</div>
-          <p className="p">{ai.summary}</p>
+        {/* Hero section */}
+        <div className="heroSection fadeInUp">
+          <div className="heroPaw">🐾</div>
+          <h1 className="heroHeading">You're a {archetype.name}!</h1>
+          <p className="heroSubtext">{ai.oneLine || archetype.name}</p>
+        </div>
 
-          <div className="badgeRow">
-            <div className="badge">Archetype: {archetype.name}</div>
-            <div className="badge">Quiz length: {quiz.length} questions</div>
+        {/* Main result card */}
+        <div className="resultCard fadeInUp fadeDelay1">
+          <p className="resultSummary">{ai.summary}</p>
+
+          <div className="resultBadgeRow">
+            <span className="resultBadge resultBadgeOrange">🐕 {archetype.name}</span>
+            <span className="resultBadge resultBadgeTeal">{quiz.length} questions answered</span>
           </div>
         </div>
 
-        <div className="card">
-          <SectionTitle title="Trait scores" note="0-100" />
-          <div className="grid">
+        {/* Trait breakdown */}
+        <div className="resultCard fadeInUp fadeDelay2">
+          <h2 className="resultSectionTitle">Trait Breakdown</h2>
+          <div className="traitList">
             {Object.entries(scores).map(([k, v]) => (
-              <ScoreCard key={k} k={k} v={v} />
+              <div key={k} className="traitRow">
+                <div className="traitHeader">
+                  <span className="traitName">{traitLabel(k)}</span>
+                  <span className="traitValue">{v}%</span>
+                </div>
+                <div className="traitBar">
+                  <div
+                    className="traitBarFill"
+                    style={{
+                      width: `${v}%`,
+                      backgroundColor: TRAIT_COLORS[k]?.bar || "#f59e0b",
+                    }}
+                  />
+                </div>
+              </div>
             ))}
           </div>
         </div>
 
-        <div className="card">
-          <SectionTitle title="Strengths" />
-          <ul className="list">
-            {(ai.strengths || []).map((x, i) => <li key={i}>{x}</li>)}
-          </ul>
+        {/* Strengths & Watch-outs */}
+        <div className="resultCard fadeInUp fadeDelay3">
+          <h2 className="resultSectionTitle">💪 Strengths</h2>
+          <div className="pillList">
+            {(ai.strengths || []).map((x, i) => (
+              <span key={i} className="pill pillTeal">{x}</span>
+            ))}
+          </div>
 
-          <div className="hr" />
+          <div className="resultDivider" />
 
-          <SectionTitle title="Watch-outs" />
-          <ul className="list">
-            {(ai.watchouts || []).map((x, i) => <li key={i}>{x}</li>)}
-          </ul>
+          <h2 className="resultSectionTitle">👀 Watch-outs</h2>
+          <div className="pillList">
+            {(ai.watchouts || []).map((x, i) => (
+              <span key={i} className="pill pillOrange">{x}</span>
+            ))}
+          </div>
 
-          <div className="hr" />
+          <div className="resultDivider" />
 
-          <SectionTitle title="Training priorities" />
-          <ul className="list">
+          <h2 className="resultSectionTitle">🎯 Training Priorities</h2>
+          <ul className="resultList">
             {(ai.trainingPriorities || []).map((x, i) => <li key={i}>{x}</li>)}
           </ul>
         </div>
@@ -189,11 +279,25 @@ export default function App() {
               );
             })}
           </div>
-        </div>
+        )}
 
-        <div className="footerBtn">
-          <button className="btn" onClick={() => window.location.reload()}>
-            Retake quiz
+        {/* Share & retake */}
+        <div className="resultActions fadeInUp fadeDelay4">
+          <button
+            className="shareBtn"
+            onClick={() => {
+              const text = `I'm a ${archetype.name} according to the Canine Valley Quiz! 🐾`;
+              if (navigator.share) {
+                navigator.share({ title: "My Dog Personality", text }).catch(() => {});
+              } else {
+                navigator.clipboard.writeText(text).then(() => alert("Copied to clipboard!")).catch(() => {});
+              }
+            }}
+          >
+            Share My Result 🐾
+          </button>
+          <button className="retakeBtn" onClick={() => window.location.reload()}>
+            Retake the quiz
           </button>
         </div>
       </div>
