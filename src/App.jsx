@@ -36,7 +36,7 @@ function Progress({ current, total }) {
   return (
     <div>
       <div className="progressRow">
-        <span>Question {current + 1} / {total}</span>
+        <span>Question {current + 1} of {total}</span>
         <span>{pct}%</span>
       </div>
       <div className="progressBar">
@@ -265,22 +265,19 @@ export default function App() {
           </ul>
         </div>
 
-        {/* Recommended courses */}
-        {recommended.length > 0 && (
-          <div className="resultCard fadeInUp fadeDelay4">
-            <h2 className="resultSectionTitle">📚 Recommended Courses</h2>
-            <div className="resultCourseGrid">
-              {recommended.map((c) => {
-                const why = (ai.courseReasons || []).find((r) => r.courseId === c.id)?.reason;
-                return (
-                  <div key={c.id} className="resultCourse">
-                    <div className="resultCourseTitle">{c.title}</div>
-                    <div className="resultCourseBlurb">{why || c.blurb}</div>
-                    <div className="resultCourseCta">View course →</div>
-                  </div>
-                );
-              })}
-            </div>
+        <div className="card">
+          <SectionTitle title="Recommended courses" note="Top 3" />
+          <div className="courseGrid">
+            {recommended.map((c) => {
+              const why = (ai.courseReasons || []).find((r) => r.courseId === c.id)?.reason;
+              return (
+                <div key={c.id} className="course">
+                  <div className="courseTitle">{c.title}</div>
+                  <div className="courseBlurb">{why || c.blurb}</div>
+                  <div className="courseCta">View course &rarr;</div>
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -316,7 +313,7 @@ export default function App() {
         <div style={{ marginTop: 14 }}>
           <div className="kicker">Answer honestly</div>
           <h1 className="h1">{q.prompt}</h1>
-          <div className="sub">Fast, structured, consistent output.</div>
+          <div className="sub">Pick the option that best describes your dog.</div>
         </div>
 
         {q.type === "mcq" && (
@@ -354,7 +351,7 @@ export default function App() {
               value={answers[q.id] ?? 50}
               onChange={(e) => apply(q, e.target.value)}
             />
-            <div className="mini">Value: {answers[q.id] ?? 50}</div>
+            <div className="mini" style={{ textAlign: "center", marginTop: 4 }}>Value: {answers[q.id] ?? 50}</div>
           </div>
         )}
 
@@ -373,7 +370,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="row" style={{ marginTop: 16 }}>
+        <div className="row" style={{ marginTop: 20 }}>
           <button className="btnGhost" disabled={step === 0 || loading} onClick={() => setStep((s) => Math.max(0, s - 1))}>
             Back
           </button>
@@ -384,7 +381,7 @@ export default function App() {
             </button>
           ) : (
             <button className="btn" disabled={!answered || loading} onClick={finish}>
-              {loading ? "Generating…" : "Finish"}
+              {loading ? "Generating\u2026" : "Finish"}
             </button>
           )}
         </div>
