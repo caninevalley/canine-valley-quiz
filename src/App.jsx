@@ -3,6 +3,7 @@ import { quiz, TRAITS } from "./data/quiz.js";
 import { emptyRaw, addWeights, normalize } from "./lib/scoring.js";
 import { pickArchetype } from "./data/archetypes.js";
 import { courses, recommendCourseIds } from "./data/courses.js";
+import SwipeQuestion from "./components/SwipeQuestion.jsx";
 
 function traitLabel(id) {
   return TRAITS.find((t) => t.id === id)?.name || id;
@@ -65,6 +66,7 @@ export default function App() {
   const [raw, setRaw] = useState(emptyRaw());
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [swipeFinishReady, setSwipeFinishReady] = useState(false);
 
   const total = quiz.length;
   const q = quiz[step];
@@ -80,6 +82,17 @@ export default function App() {
     if (q.type === "image") w = q.choices[value]?.w;
 
     if (w) setRaw((r) => addWeights(r, w));
+  }
+
+  function handleSwipeComplete(q, combinedWeights) {
+    setAnswers((a) => ({ ...a, [q.id]: "swiped" }));
+    if (combinedWeights) setRaw((r) => addWeights(r, combinedWeights));
+    const isLast = step >= total - 1;
+    if (!isLast) {
+      setStep((s) => s + 1);
+    } else {
+      setSwipeFinishReady(true);
+    }
   }
 
   async function finish() {
@@ -207,10 +220,18 @@ export default function App() {
       <div className="card">
         <Progress current={step} total={total} />
         <div style={{ marginTop: 14 }}>
-          <div className="kicker">Answer honestly</div>
+          <div className="kicker">{q.type === "swipe" ? "Swipe to decide" : "Answer honestly"}</div>
           <h1 className="h1">{q.prompt}</h1>
-          <div className="sub">Fast, structured, consistent output.</div>
+          <div className="sub">{q.type === "swipe" ? "Swipe right if it matches your dog, left if not." : "Fast, structured, consistent output."}</div>
         </div>
+
+        {q.type === "swipe" && (
+          <SwipeQuestion
+            key={q.id}
+            question={q}
+            onComplete={(weights) => handleSwipeComplete(q, weights)}
+          />
+        )}
 
         {q.type === "mcq" && (
           <div className="stack">
@@ -266,21 +287,31 @@ export default function App() {
           </div>
         )}
 
-        <div className="row" style={{ marginTop: 16 }}>
-          <button className="btnGhost" disabled={step === 0 || loading} onClick={() => setStep((s) => Math.max(0, s - 1))}>
-            Back
-          </button>
-
-          {step < total - 1 ? (
-            <button className="btn" disabled={!answered || loading} onClick={() => setStep((s) => s + 1)}>
-              Next
+        {q.type !== "swipe" && (
+          <div className="row" style={{ marginTop: 16 }}>
+            <button className="btnGhost" disabled={step === 0 || loading} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+              Back
             </button>
-          ) : (
-            <button className="btn" disabled={!answered || loading} onClick={finish}>
+
+            {step < total - 1 ? (
+              <button className="btn" disabled={!answered || loading} onClick={() => setStep((s) => s + 1)}>
+                Next
+              </button>
+            ) : (
+              <button className="btn" disabled={!answered || loading} onClick={finish}>
+                {loading ? "Generating…" : "Finish"}
+              </button>
+            )}
+          </div>
+        )}
+
+        {q.type === "swipe" && swipeFinishReady && (
+          <div className="row" style={{ marginTop: 16 }}>
+            <button className="btn" disabled={loading} onClick={finish}>
               {loading ? "Generating…" : "Finish"}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -27,6 +27,20 @@ export function computeBounds() {
       candidateWeights.push(q.sliderMap(0), q.sliderMap(100));
     }
 
+    if (q.type === "swipe") {
+      for (const card of q.cards) {
+        const rightW = card.rightW || {};
+        const leftW = card.leftW || {};
+        for (const key of TRAIT_KEYS) {
+          const rVal = Number(rightW[key] ?? 0);
+          const lVal = Number(leftW[key] ?? 0);
+          min[key] += Math.min(rVal, lVal);
+          max[key] += Math.max(rVal, lVal);
+        }
+      }
+      continue;
+    }
+
     for (const key of TRAIT_KEYS) {
       const values = candidateWeights.map((w) => Number(w?.[key] ?? 0));
       const qMin = Math.min(...values);

@@ -9,13 +9,14 @@ export const TRAITS = [
 export const quiz = [
   {
     id: "q1",
-    type: "mcq",
-    prompt: "When meeting a new person, your dog typically…",
-    options: [
-      { label: "Approaches calmly, checks in with me", w: { socialCharm: 2, heartfeltResilience: 1 } },
-      { label: "Rushes in with intense excitement", w: { socialCharm: 2, vitalityQuotient: 2 } },
-      { label: "Hangs back and watches", w: { heartfeltResilience: -1, mentalAcumen: 1 } },
-      { label: "Avoids or retreats", w: { heartfeltResilience: -2 } }
+    type: "swipe",
+    prompt: "When meeting someone new, does your dog…",
+    cards: [
+      { text: "Rush in with excitement", emoji: "\ud83d\udc15", rightW: { socialCharm: 1, vitalityQuotient: 2 }, leftW: {} },
+      { text: "Approach calmly and check in", emoji: "\ud83d\udc3e", rightW: { socialCharm: 2, heartfeltResilience: 1 }, leftW: {} },
+      { text: "Jump up on the person", emoji: "\ud83e\udd2a", rightW: { vitalityQuotient: 1, desireMatrix: 1 }, leftW: { heartfeltResilience: 1 } },
+      { text: "Hang back and observe first", emoji: "\ud83d\udc40", rightW: { mentalAcumen: 1 }, leftW: { socialCharm: 1 } },
+      { text: "Bring a toy as a gift", emoji: "\ud83e\uddf8", rightW: { socialCharm: 1, desireMatrix: 1 }, leftW: {} }
     ]
   },
   {
@@ -46,13 +47,14 @@ export const quiz = [
   },
   {
     id: "q5",
-    type: "mcq",
-    prompt: "On a typical day your dog’s energy level is…",
-    options: [
-      { label: "Low—prefers lounging", w: { vitalityQuotient: -2 } },
-      { label: "Moderate—active but settles", w: { vitalityQuotient: 0, heartfeltResilience: 1 } },
-      { label: "High—needs daily outlets", w: { vitalityQuotient: 2 } },
-      { label: "Very high—always “on”", w: { vitalityQuotient: 3 } }
+    type: "swipe",
+    prompt: "Which energy traits match your dog?",
+    cards: [
+      { text: "Zooms around the house randomly", emoji: "\ud83d\udca8", rightW: { vitalityQuotient: 2 }, leftW: { vitalityQuotient: -1 } },
+      { text: "Naps most of the day", emoji: "\ud83d\ude34", rightW: { vitalityQuotient: -2, heartfeltResilience: 1 }, leftW: { vitalityQuotient: 1 } },
+      { text: "Always ready for a walk", emoji: "\ud83e\uddae", rightW: { vitalityQuotient: 1, desireMatrix: 1 }, leftW: {} },
+      { text: "Gets the zoomies after baths", emoji: "\ud83d\udca6", rightW: { vitalityQuotient: 2 }, leftW: {} },
+      { text: "Settles quickly after playtime", emoji: "\ud83d\ude0c", rightW: { heartfeltResilience: 1 }, leftW: { vitalityQuotient: 1 } }
     ]
   },
   {
@@ -87,13 +89,14 @@ export const quiz = [
   },
   {
     id: "q9",
-    type: "mcq",
-    prompt: "In new places your dog tends to…",
-    options: [
-      { label: "Explore calmly", w: { heartfeltResilience: 2, mentalAcumen: 1 } },
-      { label: "Explore intensely / impulsively", w: { vitalityQuotient: 2 } },
-      { label: "Stick close and observe", w: { heartfeltResilience: 1 } },
-      { label: "Act unsure / shut down", w: { heartfeltResilience: -2 } }
+    type: "swipe",
+    prompt: "In a brand-new environment, your dog…",
+    cards: [
+      { text: "Explores every corner", emoji: "\ud83d\udd0d", rightW: { mentalAcumen: 1, vitalityQuotient: 1 }, leftW: {} },
+      { text: "Sticks close to you", emoji: "\ud83e\uddf2", rightW: { heartfeltResilience: 1 }, leftW: { vitalityQuotient: 1 } },
+      { text: "Sniffs everything intensely", emoji: "\ud83d\udc43", rightW: { desireMatrix: 2, mentalAcumen: 1 }, leftW: {} },
+      { text: "Gets overwhelmed easily", emoji: "\ud83d\ude30", rightW: { heartfeltResilience: -2 }, leftW: { heartfeltResilience: 1 } },
+      { text: "Adapts within minutes", emoji: "\u2728", rightW: { heartfeltResilience: 2, mentalAcumen: 1 }, leftW: {} }
     ]
   },
   {
